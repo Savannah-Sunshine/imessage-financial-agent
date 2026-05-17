@@ -1,4 +1,4 @@
-import { generateReply, postReply } from '../server/utils/agent-steps.ts'
+import { generateReply, postReply } from '../server/utils/reponse.ts'
 
 export async function replyToMessage(threadId: string, prompt: string): Promise<void> {
   'use workflow'

@@ -4,7 +4,6 @@ A **durable** iMessage AI agent built on:
 
 - [Nitro](https://nitro.build) v3 — the API server
 - [Chat SDK](https://chat-sdk.dev) + [`chat-adapter-sendblue`](https://chat-sdk.dev/adapters/sendblue) — message routing over [Sendblue](https://sendblue.com)
-- [Vercel AI SDK](https://sdk.vercel.ai) + [AI Gateway](https://vercel.com/docs/ai-gateway) — LLM replies, swap models with one constant
 - [Vercel Workflow](https://useworkflow.dev) — durable orchestration with retryable `"use step"` units
 - [evlog](https://www.evlog.dev) — structured wide-event logging with first-class AI SDK integration (token usage, tool calls, cost estimation)
 
@@ -23,9 +22,9 @@ A user texts your Sendblue number, Sendblue posts a webhook to this server, the 
         │                                                       ▼
         │                                           ┌────────────────────────┐
         │                                           │ generateReply(use step)│
-        │                                           │  ├── LLM (AI Gateway)  │
-        │                                           │  ├── tools roundtrip   │
-        │                                           │  └── evlog wide event  │
+        │                                           │  ├── ...               │
+        │                                           │  ├── ...               │
+        │                                           │  └── ..                │
         │                                           └───────────┬────────────┘
         │                                                       ▼
         │                                           ┌────────────────────────┐
@@ -63,7 +62,7 @@ Sendblue is webhook-based, so to receive iMessages on your local machine you exp
 pnpm install
 cp .env.example .env
 # fill in AI_GATEWAY_API_KEY + SENDBLUE_API_KEY + SENDBLUE_API_SECRET +
-# SENDBLUE_FROM_NUMBER + SENDBLUE_WEBHOOK_SECRET
+# SENDBLUE_FROM_NUMBER + SENDBLUE_WEBHOOK_SECRET~
 pnpm dev
 ```
 
@@ -108,25 +107,6 @@ That's it — no `vercel.json`, no cron, no Mac. The Vercel function spins up on
 | `SENDBLUE_API_SECRET` | yes | Always. Auto-detected by the adapter. |
 | `SENDBLUE_FROM_NUMBER` | yes | Your provisioned Sendblue line in E.164 format (e.g. `+14155551234`). |
 | `SENDBLUE_WEBHOOK_SECRET` | recommended | If set in the Sendblue dashboard, the adapter validates every incoming webhook against it. Set the same value here. |
-
-## Switching the model
-
-Edit one constant in [server/utils/agent-steps.ts](server/utils/agent-steps.ts):
-
-```ts
-const MODEL = 'google/gemini-3-flash'
-```
-
-Any [supported AI Gateway slug](https://vercel.com/ai-gateway/models) works. A few useful ones:
-
-- `google/gemini-3-flash`
-- `anthropic/claude-sonnet-4.5`
-- `openai/gpt-4o-mini`
-- `xai/grok-4`
-
-The AI SDK reads `AI_GATEWAY_API_KEY` from the environment automatically, so no provider plumbing is needed.
-
-## Extending the agent
 
 ### Add a tool
 
